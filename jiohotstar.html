@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>JIO HOTSTAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --panel: #131519;
+      --panel-2: #171a1f;
+      --line: #24272e;
+      --line-hot: #3a3e47;
+      --ink: #e8e6df;
+      --ink-dim: #8b8f98;
+      --ink-faint: #565a63;
+      --amber: #ffb020;
+      --amber-soft: #7a5510;
+      --air: #ff3b3b;
+      --air-glow: rgba(255, 59, 59, 0.45);
+      --grid-line: rgba(255, 255, 255, 0.028);
+      --mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --disp: 'Space Grotesk', system-ui, sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      background:
+        radial-gradient(circle at 50% -10%, #16181d 0%, var(--bg) 55%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-family: var(--disp);
+      min-height: 100vh;
+      padding: 0 0 120px;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+        radial-gradient(circle at 50% -10%, #16181d 0%, var(--bg) 55%);
+      background-size: 44px 44px, 44px 44px, 100% 100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+
+    a { color: inherit; }
+
+    .wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ââ Masthead âââââââââââââââââââââââââââââââ */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(180deg, rgba(12,13,16,0.96), rgba(12,13,16,0.82) 70%, transparent);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--line);
+    }
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 20px;
+      max-width: 1360px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      min-width: 0;
+    }
+    .brand h1 {
+      font-family: var(--disp);
+      font-weight: 700;
+      font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .brand h1 .the { color: var(--ink-faint); font-weight: 500; }
+    .brand h1 .wall { color: var(--ink); }
+    .onair {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--air);
+      padding: 5px 9px 5px 8px;
+      border: 1px solid rgba(255,59,59,0.35);
+      border-radius: 4px;
+      background: rgba(255,59,59,0.06);
+      white-space: nowrap;
+    }
+    .onair .bulb {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--air);
+      box-shadow: 0 0 8px var(--air-glow);
+      animation: blink 1.6s steps(1) infinite;
+    }
+    @keyframes blink { 0%,60% { opacity: 1; } 61%,100% { opacity: 0.25; } }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 260px;
+    }
+    .field {
+      position: relative;
+      flex: 1;
+      max-width: 360px;
+      min-width: 180px;
+    }
+    .field .mag {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--ink-faint); pointer-events: none;
+      font-family: var(--mono); font-size: 0.85rem;
+    }
+    .field input {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 11px 38px 11px 32px;
+      border-radius: 8px;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      letter-spacing: 0.01em;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .field input::placeholder { color: var(--ink-faint); }
+    .field input:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(255,176,32,0.12);
+    }
+    .field .x {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--ink-faint);
+      cursor: pointer; width: 24px; height: 24px; border-radius: 6px;
+      display: grid; place-items: center; font-size: 0.9rem;
+      transition: color 0.15s, background 0.15s;
+    }
+    .field .x:hover { color: var(--ink); background: var(--line); }
+
+    .tune-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--amber);
+      color: #1a1204;
+      border: 1px solid var(--amber);
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s, box-shadow 0.18s, background 0.18s;
+    }
+    .tune-btn:hover {
+      background: #ffc247;
+      box-shadow: 0 6px 20px rgba(255,176,32,0.22);
+    }
+    .tune-btn:active { transform: translateY(1px); }
+    .tune-btn .dice { font-size: 0.95rem; }
+
+    /* ââ Status strip âââââââââââââââââââââââââââ */
+    .strip {
+      display: flex; align-items: center; gap: 18px;
+      padding: 12px 0 4px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-dim);
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .strip .seg { display: inline-flex; align-items: center; gap: 7px; }
+    .strip .seg b { color: var(--ink); font-weight: 600; }
+    .strip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+    .strip .clock { margin-left: auto; color: var(--ink-faint); }
+
+    /* ââ Monitor wall âââââââââââââââââââââââââââ */
+    .wall {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+      gap: 14px;
+    }
+
+    .mon {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: pop 0.4s ease forwards;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    @keyframes pop { to { opacity: 1; transform: translateY(0); } }
+    .mon:hover {
+      border-color: var(--line-hot);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 34px rgba(0,0,0,0.55);
+    }
+    .mon:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    /* the screen */
+    .screen {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background:
+        radial-gradient(120% 120% at 50% 30%, #1e222a 0%, #0e1013 78%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      overflow: hidden;
+    }
+    /* scanline overlay */
+    .screen::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,0.035) 0px,
+        rgba(255,255,255,0.035) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      opacity: 0.7;
+      mix-blend-mode: overlay;
+    }
+    /* screen vignette + subtle curvature glare */
+    .screen::before {
+      content: "";
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(80% 60% at 50% 0%, rgba(255,255,255,0.06), transparent 60%),
+        radial-gradient(120% 120% at 50% 120%, rgba(0,0,0,0.55), transparent 55%);
+      pointer-events: none;
+    }
+    .screen img {
+      max-width: 78%;
+      max-height: 62%;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 10px rgba(0,0,0,0.7));
+      position: relative;
+      z-index: 1;
+      transition: transform 0.25s;
+    }
+    .mon:hover .screen img { transform: scale(1.05); }
+
+    /* channel number stamped on the bezel */
+    .chnum {
+      position: absolute;
+      top: 8px; left: 10px;
+      z-index: 2;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      background: rgba(10,11,14,0.66);
+      border: 1px solid rgba(255,176,32,0.22);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    /* live tag top-right */
+    .livetag {
+      position: absolute;
+      top: 8px; right: 10px;
+      z-index: 2;
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--air);
+      background: rgba(10,11,14,0.66);
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+    .livetag .b { width: 5px; height: 5px; border-radius: 50%; background: var(--air); box-shadow: 0 0 6px var(--air-glow); animation: blink 1.6s steps(1) infinite; }
+
+    /* the bezel label under the screen */
+    .bezel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: linear-gradient(180deg, var(--panel-2), var(--panel));
+      border-top: 1px solid var(--line);
+    }
+    .name {
+      font-family: var(--disp);
+      font-weight: 600;
+      font-size: 0.86rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tune-cue {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      color: var(--ink-faint);
+      letter-spacing: 0.1em;
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: opacity 0.2s, transform 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+    .mon:hover .tune-cue { opacity: 1; transform: translateX(0); color: var(--amber); }
+
+    /* ââ States âââââââââââââââââââââââââââââââââ */
+    .msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 70px 20px;
+      color: var(--ink-dim);
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+    }
+    .msg .big {
+      font-family: var(--disp);
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: var(--ink);
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    .msg .noise {
+      width: 100%;
+      max-width: 260px;
+      aspect-ratio: 16/9;
+      margin: 0 auto 22px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0, rgba(255,255,255,0.05) 1px, transparent 1px, transparent 3px),
+        radial-gradient(120% 120% at 50% 30%, #1e222a, #0e1013);
+      position: relative;
+      overflow: hidden;
+    }
+    .msg .noise::after {
+      content: "NO SIGNAL";
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      font-family: var(--mono); font-weight: 600;
+      letter-spacing: 0.2em; font-size: 0.7rem;
+      color: var(--ink-faint);
+    }
+
+    .skeleton {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .skeleton .sc {
+      aspect-ratio: 16/9;
+      background: linear-gradient(100deg, #14171c 30%, #1c2027 50%, #14171c 70%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s linear infinite;
+    }
+    .skeleton .bz { height: 39px; background: var(--panel-2); border-top: 1px solid var(--line); }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* ââ Footer tuner bar âââââââââââââââââââââââ */
+    .tuner {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 50;
+      background: linear-gradient(0deg, var(--bg) 30%, rgba(12,13,16,0.9));
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .tuner-inner {
+      max-width: 1360px; margin: 0 auto;
+      padding: 12px 20px;
+      display: flex; align-items: center; gap: 16px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-dim);
+      letter-spacing: 0.06em;
+    }
+    .meter {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      position: relative;
+    }
+    .meter i {
+      position: absolute; inset: 0;
+      width: 62%;
+      background: linear-gradient(90deg, var(--amber-soft), var(--amber));
+      animation: sweep 3.4s ease-in-out infinite;
+    }
+    @keyframes sweep {
+      0%,100% { width: 22%; } 50% { width: 78%; }
+    }
+    .tuner .label { color: var(--ink-faint); }
+    .tuner b { color: var(--amber); font-weight: 600; }
+
+    @media (max-width: 620px) {
+      .masthead { padding: 14px 16px; }
+      .controls { min-width: 100%; }
+      .wall { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+      .brand h1 { font-size: 1.15rem; }
+      .strip .clock { display: none; }
+      .tune-cue { display: none; }
+    }
+  </style>
+  <!-- Ad Script 1 (Head) -->
+  <script src="https://pl30158184.effectivecpmnetwork.com/9c/e7/69/9ce769ae7b232c7fc723ac8f99cd7fc2.js"></script>
+</head>
+<body>
+  <header>
+    <div class="masthead">
+      <div class="brand">
+        <h1><span class="the">JIO</span> <span class="wall">HOTSTAR</span></h1>
+        <span class="onair"><span class="bulb"></span>On&nbsp;Air</span>
+      </div>
+      <div class="controls">
+        <div class="field">
+          <span class="mag">â</span>
+          <input id="search" type="text" placeholder="Tune to a channelâ¦" autocomplete="off" spellcheck="false" />
+          <button class="x" id="clear" aria-label="Clear search">â</button>
+        </div>
+        <button class="tune-btn" id="randomBtn"><span class="dice">â</span> Surprise me</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="strip">
+      <span class="seg"><span class="dot"></span> <b id="countVal">â</b>&nbsp;channels feeding</span>
+      <span class="seg" id="filterSeg" style="display:none;">showing&nbsp;<b id="shownVal">0</b></span>
+      <span class="clock" id="clock">--:--:--</span>
+    </div>
+
+    <div class="wall" id="wall"></div>
+  </main>
+
+  <div class="tuner">
+    <div class="tuner-inner">
+      <span class="label">SIGNAL</span>
+      <div class="meter"><i></i></div>
+      <span>src&nbsp;<b>broshoeb58.workers.dev</b></span>
+    </div>
+  </div>
+
+  <script>
+    const API = 'https://jiohotstar.bmera5952.workers.dev/';
+    let channels = [];
+
+    const $ = (id) => document.getElementById(id);
+    const wall = $('wall');
+
+    // ââ Clock ââââââââââââââââââââââââââââââââââ
+    function tick() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, '0');
+      $('clock').textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+    setInterval(tick, 1000); tick();
+
+    // ââ Skeleton loading state âââââââââââââââââ
+    function showSkeletons(n = 10) {
+      wall.innerHTML = Array.from({ length: n }, () =>
+        `<div class="skeleton"><div class="sc"></div><div class="bz"></div></div>`
+      ).join('');
+    }
+
+    // ââ Load âââââââââââââââââââââââââââââââââââ
+    async function load() {
+      showSkeletons();
+      try {
+        const res = await fetch(API);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        channels = (Array.isArray(data) ? data : []).filter(c => c && c.type !== 'info' && c.name);
+        $('countVal').textContent = channels.length;
+        render();
+      } catch (e) {
+        wall.innerHTML = `
+          <div class="msg">
+            <div class="noise"></div>
+            <div class="big">Feed dropped</div>
+            <div>Couldn't reach the broadcast source. Check the connection and reload.</div>
+          </div>`;
+        $('countVal').textContent = '0';
+      }
+    }
+
+    // ââ Render âââââââââââââââââââââââââââââââââ
+    function render() {
+      const q = $('search').value.trim().toLowerCase();
+      const filtered = q ? channels.filter(c => c.name.toLowerCase().includes(q)) : channels;
+
+      // status strip
+      const filterSeg = $('filterSeg');
+      if (q) { filterSeg.style.display = ''; $('shownVal').textContent = filtered.length; }
+      else { filterSeg.style.display = 'none'; }
+
+      if (!filtered.length) {
+        wall.innerHTML = `
+          <div class="msg">
+            <div class="noise"></div>
+            <div class="big">Nothing on this frequency</div>
+            <div>No channel matches â${escapeHTML(q)}â. Try a shorter query.</div>
+          </div>`;
+        return;
+      }
+
+      const fallback = 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60"><rect fill="#12151a" width="100" height="60"/><text x="50" y="34" fill="#565a63" font-family="monospace" font-size="11" letter-spacing="1" text-anchor="middle">NO LOGO</text></svg>'
+      );
+
+      wall.innerHTML = filtered.map((c, i) => {
+        const logo = c.logo || '';
+        const num = String(i + 1).padStart(3, '0');
+        return `
+          <div class="mon" role="button" tabindex="0" data-name="${escapeHTML(c.name)}" style="animation-delay:${Math.min(i * 22, 500)}ms">
+            <div class="screen">
+              <span class="chnum">CH ${num}</span>
+              <span class="livetag"><span class="b"></span>LIVE</span>
+              <img src="${escapeAttr(logo)}" alt="${escapeAttr(c.name)}"
+                   onerror="this.onerror=null;this.src='${fallback}';" loading="lazy" />
+            </div>
+            <div class="bezel">
+              <span class="name" title="${escapeAttr(c.name)}">${escapeHTML(c.name)}</span>
+              <span class="tune-cue">TUNE â¸</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      wall.querySelectorAll('.mon').forEach(mon => {
+        const open = () => tune(mon.dataset.name);
+        mon.addEventListener('click', open);
+        mon.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+        });
+      });
+    }
+
+    function tune(name) {
+      const ch = channels.find(c => c.name === name);
+      if (!ch) return;
+      sessionStorage.setItem('jiohotstar_player_data', JSON.stringify(ch));
+      location.href = 'player.html?id=' + encodeURIComponent(ch.name);
+    }
+
+    // ââ Escaping âââââââââââââââââââââââââââââââ
+    function escapeHTML(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function escapeAttr(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // ââ Wiring âââââââââââââââââââââââââââââââââ
+    let searchTimer;
+    $('search').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(render, 90);
+    });
+    $('clear').addEventListener('click', () => {
+      $('search').value = '';
+      render();
+      $('search').focus();
+    });
+    $('randomBtn').addEventListener('click', () => {
+      if (!channels.length) return;
+      tune(channels[Math.floor(Math.random() * channels.length)].name);
+    });
+
+    load();
+  </script>
+
+  <!-- Ad Script 2 (Social Bar) -->
+  <script src="https://pl30158321.effectivecpmnetwork.com/92/c8/81/92c8818f5c90206a69cc34688cd5e679.js"></script>
+
+  <!-- Ad Script 3 (Smartlink) -->
+  <script src="https://www.effectivecpmnetwork.com/t2yg1hw7w0?key=61574f430fb04734784aa39806e009a0"></script>
+</body>
+</html>
