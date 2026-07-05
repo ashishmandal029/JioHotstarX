@@ -397,6 +397,21 @@ function onPlayerError(err) {
   showError('Playback error (code ' + (err && err.code) + '). The stream may be temporarily unavailable.');
 }
 
+// ── Proxy helper ───────────────────────────────
+// Browsers refuse to let JS set the "cookie" request header directly,
+// so instead of a Shaka request filter we route the manifest (and its
+// rewritten segment URLs) through our own Vercel proxy at /api/proxy,
+// which attaches the cookie server-side.
+const PROXY = '/api/proxy';
+
+function buildProxyUrl(targetUrl, cookieHeader) {
+  let u = `${PROXY}?url=${encodeURIComponent(targetUrl)}`;
+  if (cookieHeader) {
+    u += `&cookie=${encodeURIComponent(cookieHeader)}`;
+  }
+  return u;
+}
+
 // ── Play a channel by index ───────────────────
 async function playChannel(index) {
   if (index < 0 || index >= channels.length) return;
@@ -411,15 +426,9 @@ async function playChannel(index) {
   $('prevBtn').disabled = channels.length < 2;
   $('nextBtn').disabled = channels.length < 2;
 
-  // request filters for custom headers (cookie auth)
+  // Clear any previous filters — cookie auth is now handled by the proxy,
+  // not by a request filter (browsers block setting "cookie" from JS).
   player.getNetworkingEngine().clearAllRequestFilters();
-  if (ch.headers) {
-    player.getNetworkingEngine().registerRequestFilter((type, request) => {
-      Object.entries(ch.headers).forEach(([k, v]) => {
-        request.headers[k] = v;
-      });
-    });
-  }
 
   // ClearKey DRM config
   const drmConfig = { drm: { clearKeys: {} } };
@@ -428,8 +437,11 @@ async function playChannel(index) {
   }
   player.configure(drmConfig);
 
+  const cookieHeader = ch.headers && ch.headers.cookie ? ch.headers.cookie : null;
+  const loadUrl = buildProxyUrl(ch.mpd_url, cookieHeader);
+
   try {
-    await player.load(ch.mpd_url);
+    await player.load(loadUrl);
     video.play().catch(() => {});
     buildQualityMenu();
     highlightDrawerActive();
@@ -437,6 +449,7 @@ async function playChannel(index) {
     onPlayerError(e);
   }
 }
+
 
 function showError(msg) {
   $('errMsg').textContent = msg;
